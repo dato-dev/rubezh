@@ -1,0 +1,39 @@
+# Сборка утилиты bdu-import (импортёр выгрузки БДУ ФСТЭК → JSONL).
+# Бинарник rubezh (сканер) собирается в форке dato-dev/trivy — здесь только импортёр.
+version: 2
+
+project_name: bdu-import
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: bdu-import
+    main: ./cmd/bdu-import
+    binary: bdu-import
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: bdu-import
+    formats: [tar.gz]
+    name_template: "bdu-import_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  # Релиз и тег уже созданы release-please; goreleaser только добавляет бинарники.
+  mode: keep-existing
+
+changelog:
+  disable: true # CHANGELOG.md ведёт release-please

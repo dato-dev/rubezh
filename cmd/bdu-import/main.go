@@ -20,6 +20,9 @@ import (
 	"github.com/dato-dev/trivy-fork-bdu-fstek/pkg/bdu"
 )
 
+// version проставляется линковщиком при релизной сборке (goreleaser).
+var version = "dev"
+
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "bdu-import:", err)
@@ -31,8 +34,13 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("bdu-import", flag.ContinueOnError)
 	in := fs.String("in", "vulxml.zip", "путь к vulxml.zip или vulxml.xml")
 	out := fs.String("out", "", "путь к выходному JSONL (по умолчанию stdout)")
+	showVersion := fs.Bool("version", false, "показать версию и выйти")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *showVersion {
+		fmt.Println("bdu-import", version)
+		return nil
 	}
 
 	// Источник XML: .zip распаковываем на лету, иначе читаем файл как есть.

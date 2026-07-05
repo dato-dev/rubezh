@@ -1,0 +1,40 @@
+name: release-please
+
+# Автоматизация релизов по conventional commits (feat:/fix:/feat!:).
+# release-please ведёт релизный PR (CHANGELOG.md + bump версии); при мерже
+# создаёт git-тег vX.Y.Z и GitHub Release, после чего запускается сборка
+# бинарников через goreleaser (reusable release.yml).
+#
+# Тег, созданный через GITHUB_TOKEN, не триггерит `on: push: tags`, поэтому
+# publish вызывается напрямую как workflow_call.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    secrets: inherit

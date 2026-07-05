@@ -138,7 +138,26 @@ Trivy не крон­лит источники в рантайме. Пайпла
 
 ## Ближайшие шаги
 
-1. Скаффолд `cmd/bdu-import` — парсер `vulxml.xml → JSON`, прогон на реальном дампе. ← *next*
-2. Форк trivy-db, bucket `CVE → BDU`, сборка тестовой БД.
-3. Форк trivy, обогащение `FillInfo`, колонка `BDU-ID` в выводе.
-4. Стыковка с ksreport, e2e на тестовом образе.
+1. ✅ Скаффолд `cmd/bdu-import` — парсер `vulxml.xml → JSONL`, прогон на реальном дампе
+   (89987 записей, ~8с).
+2. ✅ Форк trivy-db, источник `pkg/vulnsrc/bdu` (`fstec-bdu`), bucket `vulnerability-detail`
+   с ключом CVE. E2E на полном дампе: Update ~3с, Log4Shell → `BDU:2021-05969`.
+   Ветка `feat/bdu-fstec` в `~/Documents/trivy-db`.
+3. ✅ Форк trivy (ветка `feat/bdu-fstec`): `replace` на локальный trivy-db; `FillInfo`
+   дотягивает `BDU:…` из детали `fstec-bdu` в `VendorIDs`; в табличном выводе под CVE
+   показывается идентификатор БДУ. `VendorSeverity["fstec-bdu"]`/`CVSS["fstec-bdu"]`
+   приходят из агрегата. Тесты: FillInfo (dbtest) + рендеринг. Сборка:
+   `GOEXPERIMENT=jsonv2 go build ./cmd/trivy`.
+4. ⏳ **Реальный E2E** — требует собранной БД с данными БДУ (официальная trivy-db их не
+   содержит). Нужен полноценный `trivy-db build` из vuln-list + наш `bdu.jsonl`. ← *next*
+5. Стыковка с ksreport (чтение `VendorIDs`/`BDU:…` в PDF/XLSX).
+6. Ребрендинг бинарника `trivy → rubezh` (usage-тексты, `cmd/`) — косметика; сейчас имя
+   задаётся только через `-o rubezh` при сборке.
+
+### Известные ограничения (задел на потом)
+
+- **Несколько записей БДУ на одну CVE:** сейчас в `vulnerability-detail` побеждает
+  последняя (last-write-wins). При необходимости — агрегировать список BDU-ID.
+- **Контракт JSON `bdu.Entry` дублируется** в `bdu-import` и в источнике trivy-db
+  (`pkg/vulnsrc/bdu/types.go`). Следить за синхронностью полей.
+- **Формат входа для trivy-db** — единый `bdu.jsonl` (не per-file, как в vuln-list).
