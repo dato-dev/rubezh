@@ -4,7 +4,7 @@
   "include-component-in-tag": false,
   "packages": {
     ".": {
-      "package-name": "trivy-fork-bdu-fstek",
+      "package-name": "rubezh",
       "changelog-path": "CHANGELOG.md"
     }
   }

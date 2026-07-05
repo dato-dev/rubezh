@@ -17,7 +17,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dato-dev/trivy-fork-bdu-fstek/pkg/bdu"
+	"github.com/dato-dev/rubezh/pkg/bdu"
 )
 
 // version проставляется линковщиком при релизной сборке (goreleaser).

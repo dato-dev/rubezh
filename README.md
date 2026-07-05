@@ -4,9 +4,11 @@
 [Trivy](https://github.com/aquasecurity/trivy) с поддержкой **Банка данных угроз
 безопасности информации (БДУ) ФСТЭК России** как источника данных об уязвимостях.
 
-> Репозиторий разработки называется `trivy-fork-bdu-fstek`; распространяемый бинарник —
-> `rubezh`. «Trivy» — торговая марка Aqua Security; форк использует upstream-код под
-> Apache-2.0, но поставляется под собственным брендом.
+> Этот репозиторий (`dato-dev/rubezh`) — дом проекта: утилита `bdu-import` (импортёр
+> выгрузки БДУ) и документация. Сам бинарник сканера `rubezh` собирается из форка
+> [`dato-dev/trivy`](https://github.com/dato-dev/trivy) (+ [`dato-dev/trivy-db`](https://github.com/dato-dev/trivy-db)).
+> «Trivy» — торговая марка Aqua Security; форк использует upstream-код под Apache-2.0,
+> но поставляется под собственным брендом.
 
 Цель — сканировать контейнерные образы, файловые системы и Kubernetes-кластеры так же,
 как это делает Trivy, но дополнительно сопоставлять находки с идентификаторами
@@ -81,17 +83,18 @@ PDF/XLSX/HTML-отчётов по результатам сканировани�
 
 🚧 Ранняя стадия. Ведётся проектирование и скаффолдинг фазы A.
 
-## Структура репозитория (планируемая)
+## Структура
+
+Проект состоит из трёх репозиториев:
 
 ```
-trivy-fork-bdu-fstek/
-├── cmd/bdu-import/      # парсер vulxml.xml → нормализованный JSON
-├── pkg/bdu/            # модель данных БДУ, маппинг CVE→BDU
-├── trivy/             # форк aquasecurity/trivy (submodule или vendored)
-├── trivy-db/          # форк aquasecurity/trivy-db с bucket'ом БДУ
-├── vulxml.zip         # официальная выгрузка ФСТЭК (для локальной разработки)
-├── README.md
-└── ROADMAP.md
+dato-dev/rubezh/            # этот репо — дом проекта
+├── cmd/bdu-import/         # парсер vulxml.xml → нормализованный JSONL
+├── pkg/bdu/                # модель данных БДУ, нормализация
+├── README.md, ROADMAP.md
+
+dato-dev/trivy              # форк aquasecurity/trivy — бинарник сканера rubezh
+dato-dev/trivy-db           # форк aquasecurity/trivy-db — источник fstec-bdu (bucket CVE→BDU)
 ```
 
 ## Лицензия
