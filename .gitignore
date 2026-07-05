@@ -1,0 +1,24 @@
+# Официальная выгрузка ФСТЭК — тянется локально, в репозиторий не кладём
+vulxml.zip
+vulxml.xml
+/export/
+
+# Артефакты сборки
+/bin/
+*.exe
+/bdu-import
+
+# Сгенерированный вывод импортёра
+/out/
+*.bolt
+*.db
+
+# Go
+*.test
+*.out
+vendor/
+
+# ОС / IDE
+.DS_Store
+.idea/
+.vscode/
