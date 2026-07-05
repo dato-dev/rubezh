@@ -147,12 +147,34 @@ Trivy не крон­лит источники в рантайме. Пайпла
    дотягивает `BDU:…` из детали `fstec-bdu` в `VendorIDs`; в табличном выводе под CVE
    показывается идентификатор БДУ. `VendorSeverity["fstec-bdu"]`/`CVSS["fstec-bdu"]`
    приходят из агрегата. Тесты: FillInfo (dbtest) + рендеринг. Сборка:
-   `GOEXPERIMENT=jsonv2 go build ./cmd/trivy`.
-4. ⏳ **Реальный E2E** — требует собранной БД с данными БДУ (официальная trivy-db их не
-   содержит). Нужен полноценный `trivy-db build` из vuln-list + наш `bdu.jsonl`. ← *next*
-5. Стыковка с ksreport (чтение `VendorIDs`/`BDU:…` в PDF/XLSX).
-6. Ребрендинг бинарника `trivy → rubezh` (usage-тексты, `cmd/`) — косметика; сейчас имя
-   задаётся только через `-o rubezh` при сборке.
+   `GOEXPERIMENT=jsonv2 go build ./cmd/rubezh`.
+4. ✅ **Реальный E2E пройден** (демо): rubezh просканировал уязвимый `requirements.txt` и
+   показал `BDU:…` под CVE (таблица) и в `VendorIDs` (JSON). Данные БДУ вживлялись в копию
+   кеш-БД инъектором (`scratchpad/inject`), т.к. официальная trivy-db их не содержит.
+5. ⏳ **Production-сборка trivy-db с БДУ** — `trivy-db build` из vuln-list + `bdu.jsonl`,
+   публикация как OCI-артефакт, чтобы rubezh тянул БД штатно (без инъекции). ← *next*
+6. Стыковка с ksreport (чтение `VendorIDs`/`BDU:…` в PDF/XLSX).
+7. **Ребрендинг `trivy → rubezh`** — частично сделано (см. задачу ниже).
+
+## Задача: полный ребрендинг trivy → rubezh
+
+**Сделано:** бинарник собирается как `rubezh`; корневая команда (`Use`, `Short`, `Long`,
+`Example` в `pkg/commands/app.go`) переименована — usage/help показывают `rubezh`;
+каталог `cmd/trivy` → `cmd/rubezh`; workflow'ы обновлены.
+
+**Осталось (систематический прогон по форку trivy):**
+- **Env-переменные** `TRIVY_*` → `RUBEZH_*` (префикс флагов, viper).
+- **Конфиг-файл** `trivy.yaml` → `rubezh.yaml` (имя по умолчанию).
+- **Кеш/пути** — дефолтный cache-dir (`~/.../trivy`), имя БД.
+- **Примеры и тексты подкоманд** (`$ trivy image ...` в help каждой команды).
+- **Version-принтер / имя приложения** (`Version: dev`, баннеры, User-Agent).
+- **AVD/PrimaryURL** `avd.aquasec.com` — оставить или заменить на свой источник.
+- **Module path** `github.com/aquasecurity/trivy` → `github.com/dato-dev/rubezh`
+  (самое инвазивное: тысячи импортов; делать отдельным шагом, ломает rebase на upstream).
+- **Плагины/докстринги/README** формально ссылаются на «Trivy».
+
+> Ребрендинг конфликтует с rebase на upstream — выносить в отдельную ветку и делать
+> осознанно. Атрибуция upstream Trivy (Apache-2.0) сохраняется.
 
 ### Известные ограничения (задел на потом)
 
