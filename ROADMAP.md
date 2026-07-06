@@ -151,8 +151,10 @@ Trivy не крон­лит источники в рантайме. Пайпла
 4. ✅ **Реальный E2E пройден** (демо): rubezh просканировал уязвимый `requirements.txt` и
    показал `BDU:…` под CVE (таблица) и в `VendorIDs` (JSON). Данные БДУ вживлялись в копию
    кеш-БД инъектором (`scratchpad/inject`), т.к. официальная trivy-db их не содержит.
-5. ⏳ **Production-сборка trivy-db с БДУ** — `trivy-db build` из vuln-list + `bdu.jsonl`,
-   публикация как OCI-артефакт, чтобы rubezh тянул БД штатно (без инъекции). ← *next*
+5. ✅ **Production-сборка trivy-db с БДУ** — workflow `db-build.yml` в `dato-dev/trivy-db`
+   на self-hosted раннере (РФ): vulxml→bdu.jsonl, `make db-fetch-* db-build`, `oras push`
+   в `ghcr.io/dato-dev/trivy-db` (теги `2`/`latest`/дата). rubezh:
+   `--db-repository ghcr.io/dato-dev/trivy-db`. Механизм проверен локально (ruby+fstec-bdu).
 6. Стыковка с ksreport (чтение `VendorIDs`/`BDU:…` в PDF/XLSX).
 7. **Ребрендинг `trivy → rubezh`** — частично сделано (см. задачу ниже).
 
